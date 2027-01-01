@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="window_background">#F5FAF9</color>
+    <color name="car_accent">#FFB74D</color>
+
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+
+    <!-- Read by Android Auto for its accent colour. -->
+    <style name="CarTheme" parent="android:Theme.Material">
+        <item name="android:colorAccent">@color/car_accent</item>
+    </style>
+</resources>

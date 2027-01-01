@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Медиатека для авто — музыка и видео в дорогу</title>
+<meta name="description" content="Неофициальный бесплатный плеер открытого каталога jw.org на русском: Android Auto и телефон.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Медиатека для авто">
+<meta property="og:description" content="Музыка и видео из открытого каталога jw.org — в машине и на телефоне.">
+<meta property="og:image" content="https://dcdie.github.io/mediateka-auto/og.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#F2FBF8;--on:#0C201F;--muted:#3F5755;--card:#E1F3EE;--card2:#CFEBE4;
+  --primary:#00696B;--on-primary:#fff;--mint:#B4EFE0;--on-mint:#00302F;
+  --amber:#FFB547;--on-amber:#2B1900;--line:#6B8784;
+  --spring:linear(0,.35,.75,1.03,1.09,1.05,1,.99,1);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#081413;--on:#E2F3EF;--muted:#A9C4C0;--card:#112322;--card2:#1A3130;
+  --primary:#78D9D0;--on-primary:#003736;--mint:#134F4C;--on-mint:#C8FBEA;--line:#7C9996;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:1.0625rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+.wrap{max-width:72rem;margin:auto;padding:0 1.25rem}
+h1,h2,h3{line-height:1.05;letter-spacing:-.03em;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.6rem,7.4vw,5.6rem);font-weight:850}
+h2{font-size:clamp(2rem,5vw,3.4rem);font-weight:820;margin-bottom:1.5rem}
+h3{font-size:1.35rem;letter-spacing:-.015em;margin-bottom:.5rem}
+p{margin:0 0 .8rem}
+a{color:var(--primary);text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.skip{position:absolute;left:1rem;top:-5rem;background:var(--amber);color:var(--on-amber);padding:.6rem 1rem;border-radius:1rem;z-index:9}
+.skip:focus{top:1rem}
+section{padding:clamp(3rem,8vw,6rem) 0 0;scroll-margin-top:1rem}
+
+header{display:flex;align-items:center;gap:.75rem;padding-top:1.25rem;font-weight:750;line-height:1.2}
+header img{width:3rem;height:3rem}
+.hero{display:grid;gap:2.5rem;padding-top:clamp(2rem,5vw,4rem);align-items:center;grid-template-columns:minmax(0,1fr)}
+@media (min-width:60rem){.hero{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}h1{font-size:clamp(3.4rem,5.6vw,4.8rem)}}
+.hero p{font-size:clamp(1.15rem,2vw,1.4rem);color:var(--muted);max-width:32rem;margin:1.25rem 0 1.75rem}
+h1 span{color:var(--primary)}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:3.75rem;padding:0 1.9rem;border-radius:2rem;font-weight:750;font-size:1.1rem;text-decoration:none;transition:border-radius .45s var(--spring),transform .45s var(--spring)}
+.btn:hover{border-radius:1rem;transform:translateY(-2px)}
+.btn:active{border-radius:.75rem;transform:scale(.97)}
+.fill{background:var(--primary);color:var(--on-primary)}
+.tonal{background:var(--card2);color:var(--on)}
+.small{font-size:.95rem;color:var(--muted);margin-top:1rem}
+
+figure{margin:0;min-width:0}
+figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:1rem}
+.stage{position:relative;padding:1.5rem 0 11rem}
+.blob{position:absolute;width:82%;aspect-ratio:1;right:-9%;top:-14%;background:var(--mint);-webkit-mask:var(--cookie) center/contain no-repeat;mask:var(--cookie) center/contain no-repeat;animation:turn 90s linear infinite}
+@keyframes turn{to{rotate:360deg}}
+.car{position:relative;background:#0A1717;color:#E8F7F4;border:.6rem solid #253736;border-radius:2rem;padding:1rem;box-shadow:0 1.5rem 3rem -1.5rem #0009;container-type:inline-size}
+.car .top{display:flex;justify-content:space-between;font-size:3cqw;color:#9DBBB7;margin-bottom:3cqw}
+.now{display:grid;grid-template-columns:34cqw minmax(0,1fr);gap:4cqw;align-items:center}
+.cover{aspect-ratio:1;border-radius:18%;background:radial-gradient(circle at 70% 30%,#FFB547 0 17%,transparent 18%),radial-gradient(ellipse at 20% 110%,#C8FBEA 0 45%,transparent 46%),radial-gradient(ellipse at 90% 105%,#3FA89F 0 40%,transparent 41%),#00696B}
+.title{font-size:5.4cqw;font-weight:800;line-height:1.15}
+.sub{font-size:3.2cqw;color:#9DBBB7}
+.bar{height:1.4cqw;border-radius:1cqw;background:linear-gradient(90deg,#FFB547 38%,#2D4644 38%);margin:4cqw 0}
+.ctrl{display:flex;gap:2.5cqw;align-items:center}
+.ctrl i{display:grid;place-items:center;width:10cqw;height:10cqw;border-radius:50%;background:#1D3332}
+.ctrl i.play{width:16cqw;border-radius:4cqw;background:#C8FBEA;color:#00302F}
+.ctrl i.on{background:#FFB547;color:#2B1900}
+.ctrl svg{width:5cqw;height:5cqw;fill:currentColor}
+.phone{position:absolute;right:.25rem;bottom:0;width:min(30%,8.75rem);background:var(--card);border:.4rem solid #253736;border-radius:1.6rem;padding:.6rem;box-shadow:0 1rem 2rem -.75rem #0009;rotate:4deg;container-type:inline-size}
+.phone .cover{border-radius:1.4rem 1.4rem 40% 1.4rem}
+.phone b{display:block;font-size:9cqw;line-height:1.2;margin-top:6cqw}
+.row{display:flex;gap:6cqw;align-items:center;margin-top:6cqw;font-size:8cqw;line-height:1.2}
+.row span:first-child{width:16cqw;height:16cqw;flex:none;border-radius:30%;background:var(--amber)}
+.row+.row span:first-child{background:var(--primary);border-radius:50%}
+
+.bento{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+.tile{background:var(--card);border-radius:2rem;padding:1.75rem}
+.tile p{color:var(--muted);margin:0}
+.shuffle{background:var(--amber);color:var(--on-amber);border-radius:2rem 6rem 2rem 2rem}
+.shuffle p{color:var(--on-amber)}
+.shuffle h3{font-size:clamp(2.2rem,5vw,3.6rem);letter-spacing:-.035em}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:1.5rem 0 0}
+.chips li{background:var(--on-amber);color:var(--amber);border-radius:2rem;padding:.35rem 1rem;font-weight:700}
+.where{background:var(--primary);color:var(--on-primary)}
+.where p{color:var(--on-primary)}
+.search{border-radius:4rem;background:var(--card2)}
+@media (min-width:48rem){
+  .bento{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .shuffle{grid-column:span 4;grid-row:span 2;display:flex;flex-direction:column;justify-content:flex-end;padding:2.5rem}
+  .where,.music{grid-column:span 2}
+  .lists,.search{grid-column:span 3}
+  .search{padding-inline:2.5rem}
+}
+
+.progress{position:sticky;top:.5rem;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;background:var(--card2);border-radius:2rem;padding:.75rem 1.25rem;box-shadow:0 .5rem 1.5rem -.75rem #0006}
+.progress output{font-weight:750}
+progress{flex:1 1 3rem;min-width:0;height:.75rem;appearance:none;border:0;border-radius:1rem;background:var(--bg);overflow:hidden}
+progress::-webkit-progress-bar{background:var(--bg)}
+progress::-webkit-progress-value{background:var(--primary);border-radius:1rem;transition:width .5s var(--spring)}
+progress::-moz-progress-bar{background:var(--primary);border-radius:1rem}
+button{font:inherit;font-weight:700;background:none;border:2px solid var(--line);color:var(--on);border-radius:2rem;padding:.35rem 1rem;min-height:2.75rem;cursor:pointer}
+.steps{list-style:none;padding:0;margin:1rem 0 0;counter-reset:s;display:grid;gap:.6rem}
+.steps li{counter-increment:s;background:var(--card);border-radius:1.75rem;transition:border-radius .45s var(--spring),background .2s}
+.steps label{display:grid;grid-template-columns:3.25rem minmax(0,1fr);gap:1rem;padding:1.25rem;cursor:pointer}
+.steps input{position:absolute;opacity:0;width:1px;height:1px}
+.num{width:3.25rem;height:3.25rem;display:grid;place-items:center;font-weight:850;font-size:1.25rem;background:var(--mint);color:var(--on-mint);-webkit-mask:var(--cookie) center/contain no-repeat;mask:var(--cookie) center/contain no-repeat;transition:rotate .6s var(--spring)}
+.num::before{content:counter(s)}
+.steps strong{display:block;font-size:1.2rem;line-height:1.3;letter-spacing:-.01em}
+.steps small{display:block;font-size:1rem;color:var(--muted);margin-top:.25rem}
+.steps li:has(:checked){background:var(--mint);color:var(--on-mint);border-radius:.9rem}
+.steps li:has(:checked) small{color:var(--on-mint)}
+.steps li:has(:checked) .num{background:var(--primary);color:var(--on-primary);rotate:360deg}
+.steps li:has(:checked) .num::before{content:"✓"}
+.steps li:has(:focus-visible){outline:3px solid var(--primary);outline-offset:2px}
+
+.know{margin-top:clamp(3rem,8vw,6rem);background:var(--card2);border-radius:clamp(2rem,6vw,4rem);padding:clamp(1.5rem,5vw,3.5rem)}
+.know dl{display:grid;gap:1.75rem 2.5rem;margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))}
+.know dt{font-weight:800;font-size:1.3rem;line-height:1.25;border-top:.35rem solid var(--primary);padding-top:.75rem}
+.know dd{margin:.5rem 0 0;color:var(--muted)}
+
+details{background:var(--card);border-radius:1.5rem;margin-bottom:.6rem;transition:border-radius .45s var(--spring)}
+details[open]{border-radius:.9rem}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:1.1rem 1.5rem;font-weight:750;font-size:1.15rem;line-height:1.35}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.8rem;line-height:1;color:var(--primary);transition:rotate .45s var(--spring)}
+details[open] summary::after{rotate:45deg}
+details>div{padding:0 1.5rem .75rem;color:var(--muted)}
+
+footer{margin-top:clamp(3rem,8vw,6rem);background:var(--card);border-radius:2.5rem 2.5rem 0 0;padding:2.5rem 0;font-size:.95rem;color:var(--muted)}
+footer p{max-width:46rem}
+
+.hero>*{animation:rise .8s var(--spring) both}
+.hero>*+*{animation-delay:.1s}
+@keyframes rise{from{opacity:0;translate:0 1.5rem}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+:root{--cookie:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M99.0,50.0 L98.0,53.1 L95.6,56.0 L93.0,58.6 L91.5,61.1 L91.6,64.1 L92.5,67.6 L93.2,71.3 L92.4,74.5 L90.0,76.7 L86.5,78.0 L83.0,78.9 L80.4,80.4 L78.9,83.0 L78.0,86.5 L76.7,90.0 L74.5,92.4 L71.3,93.2 L67.6,92.5 L64.1,91.6 L61.1,91.5 L58.6,93.0 L56.0,95.6 L53.1,98.0 L50.0,99.0 L46.9,98.0 L44.0,95.6 L41.4,93.0 L38.9,91.5 L35.9,91.6 L32.4,92.5 L28.7,93.2 L25.5,92.4 L23.3,90.0 L22.0,86.5 L21.1,83.0 L19.6,80.4 L17.0,78.9 L13.5,78.0 L10.0,76.7 L7.6,74.5 L6.8,71.3 L7.5,67.6 L8.4,64.1 L8.5,61.1 L7.0,58.6 L4.4,56.0 L2.0,53.1 L1.0,50.0 L2.0,46.9 L4.4,44.0 L7.0,41.4 L8.5,38.9 L8.4,35.9 L7.5,32.4 L6.8,28.7 L7.6,25.5 L10.0,23.3 L13.5,22.0 L17.0,21.1 L19.6,19.6 L21.1,17.0 L22.0,13.5 L23.3,10.0 L25.5,7.6 L28.7,6.8 L32.4,7.5 L35.9,8.4 L38.9,8.5 L41.4,7.0 L44.0,4.4 L46.9,2.0 L50.0,1.0 L53.1,2.0 L56.0,4.4 L58.6,7.0 L61.1,8.5 L64.1,8.4 L67.6,7.5 L71.3,6.8 L74.5,7.6 L76.7,10.0 L78.0,13.5 L78.9,17.0 L80.4,19.6 L83.0,21.1 L86.5,22.0 L90.0,23.3 L92.4,25.5 L93.2,28.7 L92.5,32.4 L91.6,35.9 L91.5,38.9 L93.0,41.4 L95.6,44.0 L98.0,46.9Z'/%3E%3C/svg%3E")}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">К содержимому</a>
+<header class="wrap"><img src="logo.svg" alt="" width="48" height="48">Медиатека для авто</header>
+
+<main id="main" class="wrap">
+<div class="hero">
+  <div>
+    <h1>Музыка в&nbsp;дорогу. <span>Без&nbsp;возни.</span></h1>
+    <p>Открытый русскоязычный каталог jw.org в Android Auto и на телефоне. Неофициальный бесплатный плеер.</p>
+    <div class="actions">
+      <a class="btn fill" href="https://github.com/DCDie/mediateka-auto/releases/latest">Скачать APK</a>
+      <a class="btn tonal" href="#setup">Как настроить</a>
+    </div>
+    <p class="small">Нужен Android 9 или новее.</p>
+  </div>
+  <figure>
+    <div class="stage" role="img" aria-label="Иллюстрация: плеер на экране автомобиля и на телефоне, играет «Утренняя дорога»">
+      <div class="blob"></div>
+      <div class="car">
+        <div class="top"><span>Вперемешку · вся музыка</span><span>08:24</span></div>
+        <div class="now">
+          <div class="cover"></div>
+          <div>
+            <div class="title">Утренняя дорога</div>
+            <div class="sub">Спокойное начало дня</div>
+            <div class="bar"></div>
+            <div class="ctrl">
+              <i><svg viewBox="0 0 24 24"><path d="M6 5h3v14H6zM20 5v14L10 12z"/></svg></i>
+              <i class="play"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></i>
+              <i><svg viewBox="0 0 24 24"><path d="M15 5h3v14h-3zM4 5v14l10-7z"/></svg></i>
+              <i class="on"><svg viewBox="0 0 24 24"><path d="M3 6h4l9 10h2v-3l4 4-4 4v-3h-4L5 8H3zm0 10h4l2-2 1.5 1.7L8 18H3zm11-10h4V3l4 4-4 4V8h-2l-2.5 2.8L12 9z"/></svg></i>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone">
+        <div class="cover"></div>
+        <b>Утренняя дорога</b>
+        <div class="row"><span></span><span>Тихий рассвет</span></div>
+        <div class="row"><span></span><span>Вдоль реки</span></div>
+      </div>
+    </div>
+    <figcaption>Иллюстрация. Названия и обложки вымышлены, настоящий интерфейс может отличаться.</figcaption>
+  </figure>
+</div>
+
+<section aria-labelledby="can">
+  <h2 id="can">Что умеет</h2>
+  <div class="bento">
+    <article class="tile shuffle">
+      <h3>Вперемешку одним нажатием</h3>
+      <p>Не нужно выбирать каждую запись: включите случайный порядок и смотрите на дорогу.</p>
+      <ul class="chips"><li>всё сразу</li><li>один раздел</li><li>свой плейлист</li></ul>
+    </article>
+    <article class="tile where">
+      <h3>Машина и телефон</h3>
+      <p>Android Auto за рулём, обычное приложение в руках.</p>
+    </article>
+    <article class="tile music">
+      <h3>Музыка и видео</h3>
+      <p>Видео с картинкой — на телефоне, в машине от него только звук.</p>
+    </article>
+    <article class="tile lists">
+      <h3>Свои плейлисты</h3>
+      <p>Соберите подборку на телефоне для утра, дальней поездки или детей на заднем сиденье.</p>
+    </article>
+    <article class="tile search">
+      <h3>Поиск по названию</h3>
+      <p>Ищет по музыке и новым видео.</p>
+    </article>
+  </div>
+</section>
+
+<section id="setup" aria-labelledby="setup-h">
+  <h2 id="setup-h">Настройка</h2>
+  <p>Один раз, пока машина стоит. Отмечайте шаги — отметки сохранятся в этом браузере. Названия пунктов меню в разных версиях Android немного отличаются.</p>
+  <div class="progress">
+    <output id="count" aria-live="polite">7 шагов</output>
+    <progress id="bar" max="7" value="0" aria-label="Выполнено шагов"></progress>
+    <button type="button" id="reset">Сбросить</button>
+  </div>
+  <ol class="steps">
+    <li><label><input type="checkbox"><span class="num" aria-hidden="true"></span><span><strong>Скачайте APK на телефон и откройте его</strong><small>Разрешите установку из этого источника, когда телефон спросит. Если Play Защита покажет предупреждение — прочитайте, что в нём написано, и решите сами, устанавливать ли.</small></span></label></li>
+    <li><label><input type="checkbox"><span class="num" aria-hidden="true"></span><span><strong>Откройте приложение один раз</strong><small>Включите любую запись и убедитесь, что музыка играет.</small></span></label></li>
+    <li><label><input type="checkbox"><span class="num" aria-hidden="true"></span><span><strong>Откройте настройки Android Auto</strong><small>Настройки телефона, в поиске по настройкам введите «Android Auto».</small></span></label></li>
+    <li><label><input type="checkbox"><span class="num" aria-hidden="true"></span><span><strong>Нажмите 10 раз на «Версия»</strong><small>Внизу списка: «Версия», затем «Версия и сведения о разрешениях». После десяти нажатий согласитесь включить режим разработчика.</small></span></label></li>
+    <li><label><input type="checkbox"><span class="num" aria-hidden="true"></span><span><strong>Разрешите неизвестные источники</strong><small>Меню с тремя точками, «Настройки разработчика», включите «Неизвестные источники».</small></span></label></li>
+    <li><label><input type="checkbox"><span class="num" aria-hidden="true"></span><span><strong>Переподключите телефон к машине</strong><small>Или в Android Auto откройте «Настройка меню приложений» и проверьте, что «Медиатека для авто» отмечена.</small></span></label></li>
+    <li><label><input type="checkbox"><span class="num" aria-hidden="true"></span><span><strong>В машине нажмите «Вперемешку»</strong><small>Откройте приложение на экране машины, выберите раздел и нажмите «Вперемешку».</small></span></label></li>
+  </ol>
+</section>
+
+<section class="know" aria-labelledby="know-h">
+  <h2 id="know-h">Что важно знать</h2>
+  <dl>
+    <div><dt>В машине видео — только звук</dt><dd>Google пока показывает на экране машины из «припаркованных» приложений только игры, видео в закрытом тестировании. Картинка видна на телефоне.</dd></div>
+    <div><dt>Поиск находит не всё</dt><dd>Он идёт по музыке и новым видео. Старые видео ищите по разделам.</dd></div>
+    <div><dt>Нужен мобильный интернет</dt><dd>Записи играют прямо с сайта и расходуют трафик вашего тарифа.</dd></div>
+    <div><dt>Не смотрите видео за рулём</dt><dd>В движении — только слушать. Настраивайте приложение и листайте каталог на стоянке.</dd></div>
+  </dl>
+</section>
+
+<section aria-labelledby="help">
+  <h2 id="help">Если что-то не так</h2>
+  <details><summary>Приложения нет на экране машины</summary><div><p>Проверьте по порядку: включены «Неизвестные источники»; приложение отмечено в «Настройке меню приложений»; телефон отключён от машины и подключён снова. Если не помогло — перезагрузите телефон.</p></div></details>
+  <details><summary>Нет звука</summary><div><p>Прибавьте громкость мультимедиа на машине во время воспроизведения. Проверьте, что выбран нужный источник звука, и что та же запись играет на телефоне без машины.</p></div></details>
+  <details><summary>Список не загружается</summary><div><p>Проверьте интернет и нажмите «Повторить». Убедитесь, что приложению не запрещены мобильные данные и что сайт jw.org открывается в браузере.</p></div></details>
+  <details><summary>Телефон не даёт установить APK</summary><div><p>Разрешите установку тому приложению, через которое открываете файл (браузер или «Файлы»): телефон сам предложит перейти в нужную настройку. На некоторых телефонах есть дополнительная защита от установки не из магазина — прочитайте её сообщение и решите, доверяете ли вы этому файлу. Также нужен Android 9 или новее.</p></div></details>
+  <details><summary>Как обновить</summary><div><p>Приложение само раз в сутки проверяет новую версию; проверить вручную можно в разделе «О приложении» (значок в верхней панели). Нажмите «Обновить» и подтвердите установку.</p><p>Если так не получается, скачайте свежий APK со <a href="https://github.com/DCDie/mediateka-auto/releases/latest">страницы релизов</a> и установите поверх старой версии. Не удаляйте приложение перед этим: вместе с ним пропадут ваши плейлисты.</p></div></details>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Неофициальное приложение.</strong> Оно не связано с сайтом jw.org и его правообладателями и ими не одобрено.</p>
+    <p>Все записи принадлежат их владельцам и воспроизводятся напрямую с сайта. Приложение бесплатное и некоммерческое.</p>
+    <p><a href="https://github.com/DCDie/mediateka-auto">Исходный код на GitHub</a></p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const boxes = [...document.querySelectorAll('.steps input')], key = 'mediateka-setup';
+  const save = () => { try { localStorage.setItem(key, JSON.stringify(boxes.map(b => b.checked))) } catch {} };
+  const show = () => {
+    const n = boxes.filter(b => b.checked).length;
+    document.getElementById('bar').value = n;
+    document.getElementById('count').textContent = n === boxes.length ? 'Всё готово!' : `Готово ${n} из ${boxes.length}`;
+  };
+  try { const s = JSON.parse(localStorage.getItem(key)); boxes.forEach((b, i) => b.checked = !!s?.[i]) } catch {}
+  boxes.forEach(b => b.addEventListener('change', () => { save(); show() }));
+  document.getElementById('reset').addEventListener('click', () => { boxes.forEach(b => b.checked = false); save(); show() });
+  show();
+})();
+</script>
+</body>
+</html>
