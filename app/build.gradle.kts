@@ -23,8 +23,10 @@ android {
         applicationId = "app.mediaauto"
         minSdk = 28
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.1.1"
+        // GitHub Actions numbers every build; 100 keeps them above the ones released by hand.
+        val build = System.getenv("APP_BUILD")?.toInt() ?: 0
+        versionCode = 100 + build
+        versionName = "1.2.$build"
     }
     signingConfigs {
         if (signing != null) {

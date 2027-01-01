@@ -1,0 +1,60 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**.md"]
+
+# One release at a time, and none is cut off halfway.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_BUILD: ${{ github.run_number }}
+      # Phones accept an update only from this certificate.
+      CERT_SHA256: 09c7e68e79600bf56e03be86d72a129bbf9e25763df3e7569dde4204d43181b0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+      - name: Test
+        run: ./gradlew testDebugUnitTest lintDebug
+      - name: Build signed APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          MEDIATEKA_KEYSTORE_PROPERTIES: ${{ runner.temp }}/signing.properties
+        run: |
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/release.jks" "$MEDIATEKA_KEYSTORE_PROPERTIES"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=release\nkeyPassword=%s\n' \
+            "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > "$MEDIATEKA_KEYSTORE_PROPERTIES"
+          ./gradlew assembleRelease
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          apk=app/build/outputs/apk/release/app-release.apk
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs "$apk" | grep -q "$CERT_SHA256"
+          version=$("$tools/aapt2" dump badging "$apk" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+          test -n "$version"
+          git log -1 --format=%B | grep -v '^Co-Authored-By:' > notes.txt
+          cp "$apk" "mediateka-auto-$version.apk"
+          gh release create "v$version" "mediateka-auto-$version.apk" \
+            --target "$GITHUB_SHA" --title "$version" --notes-file notes.txt --latest
